@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NovaStore - Modern E-Commerce Product Catalog with Client-Side Routing" />
+  <title>NovaStore | E-Commerce Capstone</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --radius: 0.75rem;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 0;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.5rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background-color: #eff6ff;
+      color: var(--primary);
+    }
+
+    .cart-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .cart-pill:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .badge {
+      background-color: #ffffff;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem 0 3.5rem;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-banner p {
+      color: #dbeafe;
+      max-width: 56ch;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .toolbar {
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    .toolbar input,
+    .toolbar select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      border-color: var(--primary);
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+    }
+
+    @media (min-width: 640px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .catalog-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .product-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .product-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+      background-color: #e2e8f0;
+    }
+
+    .product-body {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .category-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+
+    .product-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .product-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .product-title a:hover {
+      color: var(--primary);
+    }
+
+    .product-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .btn {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background-color: #fee2e2;
+      color: var(--danger);
+    }
+
+    .detail-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .detail-card {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    .detail-img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      border-radius: 0.6rem;
+    }
+
+    .specs-list {
+      margin: 1rem 0 1.5rem;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+
+    .specs-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 840px) {
+      .cart-layout {
+        grid-template-columns: 1.8fr 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qty-btn {
+      width: 1.8rem;
+      height: 1.8rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 0.35rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.7rem;
+      font-size: 0.95rem;
+    }
+
+    .summary-total {
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      margin-top: 0.85rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 0.75rem 1.15rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="#/" class="brand">NovaStore</a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#/" id="navCatalog" class="nav-link active">Catalog</a>
+        <a href="#/cart" id="navCart" class="cart-pill">
+          Cart <span id="cartCount" class="badge">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="appRoot" aria-live="polite"></main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NovaStore Capstone &bull; Modular SPA with Client-Side Routing</p>
+    </div>
+  </footer>
+
+  <script>
+    const createSvgArt = (bg1, bg2, label) =>
+      `data:image/svg+xml;utf8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="360" fill="url(#g)"/>
+          <circle cx="490" cy="70" r="95" fill="rgba(255,255,255,0.12)"/>
+          <circle cx="110" cy="300" r="120" fill="rgba(255,255,255,0.08)"/>
+          <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="700">${label}</text>
+        </svg>`
+      )}`;
+
+    const PRODUCTS = [
+      {
+        id: "p1",
+        name: "AeroPulse ANC Headphones",
+        category: "Audio",
+        price: 149,
+        rating: 4.8,
+        image: createSvgArt("#1d4ed8", "#0ea5e9", "AeroPulse ANC"),
+        description: "Adaptive noise-canceling wireless over-ear headphones with 40-hour battery life.",
+        specs: ["Hybrid Active Noise Cancellation", "40-Hour Playback + Fast USB-C Charge", "Multipoint Bluetooth 5.3"]
+      },
+      {
+        id: "p2",
+        name: "KeyCraft Pro Mechanical 75%",
+        category: "Accessories",
+        price: 119,
+        rating: 4.9,
+        image: createSvgArt("#0f172a", "#334155", "KeyCraft Pro 75%"),
+        description: "Hot-swappable aluminum mechanical keyboard with tactile switches and RGB backlight.",
+        specs: ["CNC Aluminum Frame", "Hot-Swappable Tactile Switches", "Wired & 2.4GHz Wireless Modes"]
+      },
+      {
+        id: "p3",
+        name: "UltraView 27\" 4K Monitor",
+        category: "Displays",
+        price: 379,
+        rating: 4.7,
+        image: createSvgArt("#0369a1", "#14b8a6", "UltraView 4K"),
+        description: "Color-accurate IPS 4K UHD monitor with 99% sRGB coverage and 65W USB-C power delivery.",
+        specs: ["3840 x 2160 IPS Panel", "65W USB-C Single-Cable Docking", "Height & Pivot Ergonomic Stand"]
+      },
+      {
+        id: "p4",
+        name: "NomadCharge 20K Power Bank",
+        category: "Power",
+        price: 69,
+        rating: 4.6,
+        image: createSvgArt("#4338ca", "#6366f1", "NomadCharge 20K"),
+        description: "Airline-safe 20,000mAh high-output portable charger capable of powering laptops and phones.",
+        specs: ["65W Dual USB-C PD Output", "Smart OLED Wattage Display", "20,000mAh High-Density Cells"]
+      },
+      {
+        id: "p5",
+        name: "ErgoGlide Vertical Mouse",
+        category: "Accessories",
+        price: 59,
+        rating: 4.5,
+        image: createSvgArt("#0f766e", "#10b981", "ErgoGlide Mouse"),
+        description: "Ergonomic 57-degree vertical wireless mouse engineered to reduce wrist strain.",
+        specs: ["4000 DPI Precision Sensor", "Silent Click Micro-Switches", "3-Device Instant Switching"]
+      },
+      {
+        id: "p6",
+        name: "SonicBar Mini Desk Speaker",
+        category: "Audio",
+        price: 89,
+        rating: 4.7,
+        image: createSvgArt("#7c3aed", "#ec4899", "SonicBar Mini"),
+        description: "Compact stereo desktop soundbar with dual passive bass radiators and USB-C audio.",
+        specs: ["Dual 10W Full-Range Drivers", "Zero-Latency USB-C & Bluetooth", "Minimalist Under-Monitor Profile"]
+      }
+    ];
+
+    const Store = {
+      key: "novastore_cart_v1",
+      cart: [],
+      filters: { search: "", category: "All", sort: "featured" },
+
+      init() {
+        try {
+          const saved = localStorage.getItem(this.key);
+          this.cart = saved ? JSON.parse(saved) : [];
+        } catch {
+          this.cart = [];
+        }
+        this.updateCartBadge();
+      },
+
+      save() {
+        localStorage.setItem(this.key, JSON.stringify(this.cart));
+        this.updateCartBadge();
+      },
+
+      addToCart(productId) {
+        const existing = this.cart.find((item) => item.id === productId);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          this.cart.push({ id: productId, qty: 1 });
+        }
+        this.save();
+        const product = PRODUCTS.find((p) => p.id === productId);
+        UI.showToast(`Added "${product.name}" to cart`);
+      },
+
+      updateQty(productId, delta) {
+        this.cart = this.cart
+          .map((item) => (item.id === productId ? { ...item, qty: item.qty + delta } : item))
+          .filter((item) => item.qty > 0);
+        this.save();
+        Router.resolve();
+      },
+
+      clearCart() {
+        this.cart = [];
+        this.save();
+        Router.resolve();
+      },
+
+      updateCartBadge() {
+        const total = this.cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById("cartCount").textContent = total;
+      }
+    };
+
+    const UI = {
+      root: document.getElementById("appRoot"),
+      toastEl: document.getElementById("toast"),
+      toastTimer: null,
+
+      showToast(message) {
+        this.toastEl.textContent = message;
+        this.toastEl.classList.add("show");
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => this.toastEl.classList.remove("show"), 2200);
+      },
+
+      getFilteredProducts() {
+        const query = Store.filters.search.toLowerCase().trim();
+        let list = PRODUCTS.filter((p) => {
+          const matchesCat = Store.filters.category === "All" || p.category === Store.filters.category;
+          const matchesQuery =
+            p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query);
+          return matchesCat && matchesQuery;
+        });
+
+        if (Store.filters.sort === "price-asc") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (Store.filters.sort === "price-desc") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        } else if (Store.filters.sort === "rating") {
+          list = [...list].sort((a, b) => b.rating - a.rating);
+        }
+        return list;
+      },
+
+      renderCatalog() {
+        const categories = ["All", ...new Set(PRODUCTS.map((p) => p.category))];
+        const products = this.getFilteredProducts();
+
+        this.root.innerHTML = `
+          <section class="hero-banner">
+            <h1>Tech Essentials, Engineered for Flow</h1>
+            <p>Explore curated workspace hardware with instant client-side routing and persistent cart state.</p>
+          </section>
+
+          <section class="toolbar" aria-label="Catalog filters">
+            <input id="searchInput" type="search" placeholder="Search products..." value="${Store.filters.search}" aria-label="Search products" />
+            <select id="categorySelect" aria-label="Filter by category">
+              ${categories
+                .map(
+                  (cat) =>
+                    `<option value="${cat}" ${Store.filters.category === cat ? "selected" : ""}>${cat}</option>`
+                )
+                .join("")}
+            </select>
+            <select id="sortSelect" aria-label="Sort products">
+              <option value="featured" ${Store.filters.sort === "featured" ? "selected" : ""}>Sort: Featured</option>
+              <option value="price-asc" ${Store.filters.sort === "price-asc" ? "selected" : ""}>Price: Low to High</option>
+              <option value="price-desc" ${Store.filters.sort === "price-desc" ? "selected" : ""}>Price: High to Low</option>
+              <option value="rating" ${Store.filters.sort === "rating" ? "selected" : ""}>Highest Rated</option>
+            </select>
+          </section>
+
+          <section class="catalog-grid" id="catalogGrid">
+            ${
+              products.length === 0
+                ? `<p style="color: var(--muted);">No products match your search criteria.</p>`
+                : products
+                    .map(
+                      (p) => `
+                <article class="product-card">
+                  <a href="#/product/${p.id}">
+                    <img class="product-thumb" src="${p.image}" alt="${p.name}" loading="lazy" />
+                  </a>
+                  <div class="product-body">
+                    <span class="category-tag">${p.category} &bull; ★ ${p.rating}</span>
+                    <h2 class="product-title"><a href="#/product/${p.id}">${p.name}</a></h2>
+                    <p class="product-desc">${p.description}</p>
+                    <div class="product-footer">
+                      <span class="price">$${p.price}</span>
+                      <div style="display:flex; gap:0.45rem;">
+                        <a href="#/product/${p.id}" class="btn btn-outline">Details</a>
+                        <button type="button" class="btn btn-primary" data-add="${p.id}">Add</button>
+                      </div>
+                    </div>
+                  </div>
+                </article>`
+                    )
+                    .join("")
+            }
+          </section>
+        `;
+
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          Store.filters.search = e.target.value;
+          this.renderCatalog();
+          const input = document.getElementById("searchInput");
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        });
+
+        document.getElementById("categorySelect").addEventListener("change", (e) => {
+          Store.filters.category = e.target.value;
+          this.renderCatalog();
+        });
+
+        document.getElementById("sortSelect").addEventListener("change", (e) => {
+          Store.filters.sort = e.target.value;
+          this.renderCatalog();
+        });
+
+        document.getElementById("catalogGrid").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-add]");
+          if (btn) Store.addToCart(btn.dataset.add);
+        });
+      },
+
+      renderProductDetail(id) {
+        const product = PRODUCTS.find((p) => p.id === id);
+        if (!product) {
+          this.root.innerHTML = `
+            <div class="panel">
+              <h2>Product Not Found</h2>
+              <p style="margin: 0.75rem 0 1.25rem; color: var(--muted);">The requested item does not exist.</p>
+              <a href="#/" class="btn btn-primary">Back to Catalog</a>
+            </div>
+          `;
+          return;
+        }
+
+        this.root.innerHTML = `
+          <div style="margin-bottom: 1rem;">
+            <a href="#/" class="btn btn-outline">&larr; Back to Catalog</a>
+          </div>
+          <article class="detail-card">
+            <img class="detail-img" src="${product.image}" alt="${product.name}" />
+            <div>
+              <span class="category-tag">${product.category} &bull; ★ ${product.rating}</span>
+              <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">${product.name}</h1>
+              <p class="price" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;">$${product.price}</p>
+              <p style="color: var(--muted);">${product.description}</p>
+              <ul class="specs-list">
+                ${product.specs.map((s) => `<li>${s}</li>`).join("")}
+              </ul>
+              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button type="button" id="detailAddBtn" class="btn btn-primary">Add to Cart</button>
+                <a href="#/cart" class="btn btn-outline">Go to Cart</a>
+              </div>
+            </div>
+          </article>
+        `;
+
+        document.getElementById("detailAddBtn").addEventListener("click", () => {
+          Store.addToCart(product.id);
+        });
+      },
+
+      renderCart() {
+        const items = Store.cart
+          .map((entry) => {
+            const product = PRODUCTS.find((p) => p.id === entry.id);
+            return product ? { ...product, qty: entry.qty } : null;
+          })
+          .filter(Boolean);
+
+        if (items.length === 0) {
+          this.root.innerHTML = `
+            <div class="panel" style="text-align: center; padding: 2.5rem 1.5rem;">
+              <h2 style="margin-bottom: 0.5rem;">Your Cart is Empty</h2>
+              <p style="color: var(--muted); margin-bottom: 1.25rem;">Browse our catalog to add tech essentials to your order.</p>
+              <a href="#/" class="btn btn-primary">Explore Products</a>
+            </div>
+          `;
+          return;
+        }
+
+        const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const tax = Math.round(subtotal * 0.08 * 100) / 100;
+        const total = (subtotal + tax).toFixed(2);
+
+        this.root.innerHTML = `
+          <h1 style="font-size: 1.65rem; margin-bottom: 1.25rem;">Shopping Cart</h1>
+          <div class="cart-layout">
+            <div class="panel" id="cartItemsList">
+              ${items
+                .map(
+                  (item) => `
+                <div class="cart-item">
+                  <div>
+                    <h3 style="font-size: 1rem;">${item.name}</h3>
+                    <span style="color: var(--muted); font-size: 0.88rem;">$${item.price} each</span>
+                  </div>
+                  <div class="qty-controls">
+                    <button type="button" class="qty-btn" data-qty="${item.id}" data-delta="-1" aria-label="Decrease quantity">-</button>
+                    <strong>${item.qty}</strong>
+                    <button type="button" class="qty-btn" data-qty="${item.id}" data-delta="1" aria-label="Increase quantity">+</button>
+                    <strong style="min-width: 60px; text-align: right;">$${item.price * item.qty}</strong>
+                  </div>
+                </div>`
+                )
+                .join("")}
+            </div>
+
+            <aside class="panel">
+              <h2 style="font-size: 1.2rem; margin-bottom: 1rem;">Order Summary</h2>
+              <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+              <div class="summary-row"><span>Estimated Tax (8%)</span><span>$${tax.toFixed(2)}</span></div>
+              <div class="summary-row"><span>Shipping</span><span style="color: var(--success); font-weight: 600;">FREE</span></div>
+              <div class="summary-row summary-total"><span>Total</span><span>$${total}</span></div>
+              <button type="button" id="checkoutBtn" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.75rem;">
+                Complete Checkout
+              </button>
+              <button type="button" id="clearCartBtn" class="btn btn-danger" style="width: 100%; margin-top: 0.6rem;">
+                Clear Cart
+              </button>
+            </aside>
+          </div>
+        `;
+
+        document.getElementById("cartItemsList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-qty]");
+          if (btn) Store.updateQty(btn.dataset.qty, Number(btn.dataset.delta));
+        });
+
+        document.getElementById("checkoutBtn").addEventListener("click", () => {
+          Store.clearCart();
+          UI.showToast("Order placed successfully! Thank you for shopping.");
+        });
+
+        document.getElementById("clearCartBtn").addEventListener("click", () => {
+          Store.clearCart();
+        });
+      }
+    };
+
+    const Router = {
+      resolve() {
+        const hash = window.location.hash.replace(/^#/, "") || "/";
+        const navCatalog = document.getElementById("navCatalog");
+        navCatalog.classList.toggle("active", hash === "/");
+
+        if (hash === "/" || hash === "") {
+          UI.renderCatalog();
+        } else if (hash.startsWith("/product/")) {
+          const id = hash.split("/")[2];
+          UI.renderProductDetail(id);
+        } else if (hash === "/cart") {
+          UI.renderCart();
+        } else {
+          UI.renderCatalog();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.addEventListener("hashchange", () => Router.resolve());
+    window.addEventListener("DOMContentLoaded", () => {
+      Store.init();
+      Router.resolve();
+    });
+  </script>
+</body>
+</html>
